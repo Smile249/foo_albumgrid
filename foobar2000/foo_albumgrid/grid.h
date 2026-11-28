@@ -1,6 +1,6 @@
 #pragma once
 
-#define ALBUMGRID_VERSION "1.1.0"
+#define ALBUMGRID_VERSION "1.2.0"
 
 // Default title formatting patterns (overridable in Advanced Preferences).
 //

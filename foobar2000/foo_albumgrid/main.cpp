@@ -3,7 +3,7 @@
 
 DECLARE_COMPONENT_VERSION(
 	"Album Grid",
-	"1.0.0",
+	ALBUMGRID_VERSION,
 	"Album Grid " ALBUMGRID_VERSION "\n"
 	"A Media Library viewer that shows every album and single in your library as a\n"
 	"grid of covers with title, artist and date.\n"
