@@ -1,0 +1,82 @@
+# ---------------------------------------------------------------------------
+# Visual Studio / MSBuild build output
+#
+# Every project in this tree writes to <project>\<Platform>\<Configuration>\,
+# so ignoring the platform directories covers all of it - including
+# foo_albumgrid\x64\Release\foo_albumgrid.dll and the intermediate .lib files
+# for the SDK, pfc and component_client projects.
+#
+# Trailing slashes matter: these rules match directories only, so the SDK's
+# checked-in shared-x64.lib / shared-Win32.lib / shared-ARM64EC.lib are kept.
+# ---------------------------------------------------------------------------
+x64/
+Win32/
+ARM64/
+ARM64EC/
+[Dd]ebug/
+[Rr]elease/
+[Bb]in/
+[Oo]bj/
+ipch/
+
+# MSBuild puts per-project intermediates in a hashed folder next to the
+# project file, e.g. foobar2000_component_client\foobar20.71AD2674\.
+*.[0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F]/
+
+# Compiler / linker leftovers
+*.obj
+*.o
+*.pdb
+*.idb
+*.ilk
+*.exp
+*.iobj
+*.ipdb
+*.res
+*.tlog
+*.lastbuildstate
+*.unsuccessfulbuild
+*.log
+*.pch
+*.ipch
+*.tli
+*.tlh
+*.bsc
+*.sbr
+*.map
+*.rsp
+*.recipe
+*.vspscc
+*.vssscc
+
+# Visual Studio per-user state (never commit these: they hold local paths)
+.vs/
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.VC.opendb
+*.aps
+*.ncb
+enc_temp_folder/
+
+# Prebuilt binary that ships with the SDK samples - not needed to build
+foobar2000/foo_input_validator/foo_input_validator.dll
+
+# Xcode (the SDK carries .xcodeproj bundles for the macOS targets)
+*.xcuserdatad/
+xcuserdata/
+*.xcworkspace/xcshareddata/
+DerivedData/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local scratch
+*.bak
+*.orig
+*.tmp
+*~
