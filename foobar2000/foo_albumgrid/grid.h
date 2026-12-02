@@ -1,6 +1,6 @@
 #pragma once
 
-#define ALBUMGRID_VERSION "1.2.0"
+#define ALBUMGRID_VERSION "1.2.1"
 
 // Default title formatting patterns (overridable in Advanced Preferences).
 //
@@ -136,6 +136,7 @@ namespace albumgrid {
 		int dir1 = 1;
 		bool random = false;
 		bool byTrackCount = false;
+		bool byDateAdded = false;
 		bool reverse = false;
 	};
 

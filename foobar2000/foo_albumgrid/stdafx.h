@@ -7,6 +7,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <SDK/foobar2000.h>
+#include <pfc/filetimetools.h>   // pfc::format_filetimestamp, not pulled in by pfc.h
 
 #include <windows.h>
 #include <windowsx.h>
@@ -15,6 +16,7 @@
 #include <gdiplus.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstring>
 #include <cwctype>
 #include <functional>

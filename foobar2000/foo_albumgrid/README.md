@@ -78,6 +78,16 @@ region.
 * **Thumbnail size** — Tiny (80 px) through Huge (320 px)
 * **Sort by** — artist then date, album title, date newest/oldest first, date
   added newest/oldest first, track count, random; plus **Reverse order**
+
+#### A note on "date added"
+
+foobar2000 has no built-in date-added field. `%added%` comes from the
+**Playback Statistics** component, which is not part of a stock install. When
+it is missing, Album Grid sorts by the file's own timestamp instead —
+creation time where the filesystem has it, last-modified otherwise — and says
+so once in the console. For most libraries that is close to the date added,
+since it reflects when the file was written to disk. Install Playback
+Statistics if you want true library-added times.
 * **Show title / artist / date** — toggle each text line
 * **Show filter bar**, **Clear filter**, **Show details drawer**, **Refresh now**
 

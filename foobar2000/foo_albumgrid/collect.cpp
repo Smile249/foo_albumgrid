@@ -70,6 +70,53 @@ namespace albumgrid {
 			return out;
 		}
 
+		//! "Date added" really comes from %added%, which only exists if the
+		//! Playback Statistics component is installed - it is not part of a
+		//! stock foobar2000. Without it the field resolves to nothing, so fall
+		//! back to the file's own timestamp and format it exactly the way
+		//! %added% does ("YYYY-MM-DD HH:MM:SS"), which keeps the key sortable
+		//! as plain text and comparable with real %added% values.
+		static pfc::string8 fileStampKey(metadb_handle_ptr handle) {
+			pfc::string8 out;
+			if (handle.is_empty()) return out;
+
+			t_filetimestamp stamp = filetimestamp_invalid;
+			try {
+				const t_filestats2 stats = handle->get_stats2_();
+				// Creation time is the better proxy for "when did this land in
+				// my library"; last-write survives as a second choice.
+				stamp = stats.m_timestampCreate;
+				if (stamp == filetimestamp_invalid) stamp = stats.m_timestamp;
+			} catch (...) {
+				return out;
+			}
+			if (stamp == filetimestamp_invalid) return out;
+
+			pfc::string8 text;
+			try {
+				text = pfc::format_filetimestamp(stamp).get_ptr();
+			} catch (...) {
+				return out;
+			}
+			// format_filetimestamp hands back a placeholder message when the
+			// conversion fails; only a real date starts with a digit.
+			if (text.length() < 4 || text[0] < '0' || text[0] > '9') return out;
+
+			out = text;
+			return out;
+		}
+
+		//! Says once per session that the date-added sorts are using file
+		//! timestamps, so the behaviour is discoverable rather than puzzling.
+		static void noteDateAddedFallback() {
+			static std::atomic<bool> told{ false };
+			bool expected = false;
+			if (!told.compare_exchange_strong(expected, true)) return;
+			FB2K_console_formatter()
+				<< "Album Grid: %added% is unavailable (it needs the Playback Statistics "
+				<< "component), so \"date added\" is sorting by file timestamp instead.";
+		}
+
 		static std::wstring widen(const char* utf8) {
 			if (utf8 == nullptr || *utf8 == 0) return std::wstring();
 			pfc::stringcvt::string_wide_from_utf8 tmp(utf8);
@@ -131,6 +178,7 @@ namespace albumgrid {
 		s.dir1 = spec.dir1;
 		s.random = (sortMode == sort_random);
 		s.byTrackCount = (sortMode == sort_track_count);
+		s.byDateAdded = (sortMode == sort_added_desc || sortMode == sort_added_asc);
 		s.reverse = config.sortReverse;
 
 		// Order of tracks *inside* one tile. Applied per tile after grouping,
@@ -148,11 +196,17 @@ namespace albumgrid {
 			return;
 		}
 
+		bool usedFallback = false;
 		for (album_t& a : albums) {
 			metadb_handle_ptr rep = a.tracks.get_count() > 0 ? a.tracks[0] : metadb_handle_ptr();
 			formatInto(rep, scripts.sort1, a.sortKey1);
+			if (scripts.byDateAdded && a.sortKey1.is_empty()) {
+				a.sortKey1 = fileStampKey(rep);
+				if (!a.sortKey1.is_empty()) usedFallback = true;
+			}
 			formatInto(rep, scripts.sort2, a.sortKey2);
 		}
+		if (usedFallback) noteDateAddedFallback();
 
 		if (scripts.byTrackCount) {
 			std::stable_sort(albums.begin(), albums.end(), [](const album_t& a, const album_t& b) {
